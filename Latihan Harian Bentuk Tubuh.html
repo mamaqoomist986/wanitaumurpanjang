@@ -3,6 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#ffffff">
 <title>Latihan Harian Bentuk Tubuh</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,600..800&family=Figtree:wght@400;500;600;700&display=swap">
@@ -164,9 +167,9 @@ td.n{text-align:right;font-variant-numeric:tabular-nums}
     <span class="badge" id="typeBadge" hidden><i></i><span></span></span>
   </header>
   <nav class="tabs" aria-label="Menu">
+    <a href="#program" data-v="program">Profil & Program</a>
     <a href="#hari-ini" data-v="hari-ini">Hari ini</a>
     <a href="#minggu" data-v="minggu">Minggu</a>
-    <a href="#program" data-v="program">Program</a>
     <a href="#progres" data-v="progres">Progres</a>
     <a href="#gizi" data-v="gizi">Gizi</a>
     <a href="#panduan" data-v="panduan">Panduan</a>
@@ -601,7 +604,7 @@ function phases(key,minutes){const P=[],w=(l,s,k)=>P.push({l,s,k});
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const LS={get(k){try{return JSON.parse(localStorage.getItem('lh:'+k)||'null')}catch(e){return null}},set(k,v){try{localStorage.setItem('lh:'+k,JSON.stringify(v))}catch(e){}},keys(){const o=[];try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith('lh:'))o.push(k.slice(3))}}catch(e){}return o}};
 const Store={db:null,uid:null,q:{},t:{},
- async init(){try{const c=window.claude;if(!c||!c.use)return false;const tm=new Promise(r=>setTimeout(()=>r(null),10000));
+ async init(){return false;try{const c=window.claude;if(!c||!c.use)return false;const tm=new Promise(r=>setTimeout(()=>r(null),10000));
   const pair=await Promise.race([Promise.all([c.use('db'),c.use('user')]),tm]);if(!pair)return false;const[db,user]=pair;if(!db||!user)return false;
   const id=await user.id();if(!id)return false;this.db=db;this.uid=id;return true}catch(e){return false}},
  ref(k){return this.db.doc('data/users/'+this.uid+'/'+k)},
@@ -793,7 +796,7 @@ function renderWeek(){const v=$('#v-minggu'),t=T();if(!t){v.innerHTML=pickerHTML
  const r=$('#wReset');if(r)r.onclick=()=>{prof.week=null;saveProf();toast('Kembali ke jadwal bawaan.');renderWeek()}}
 
 /* ================= PROGRAM ================= */
-function renderProgram(){const v=$('#v-program'),t=T();let h=pickerHTML(!t);
+function renderProgram(){const v=$('#v-program'),t=T();let h=profileHTML()+pickerHTML(!t);
  if(t){h+=`<div class="card"><h2>Aturan bentuk ${esc(t.n)}</h2><ul class="rules">${t.rules.map(r=>`<li>${esc(r)}</li>`).join('')}</ul>
  <div class="row"><span class="small muted">Pola beban</span><div class="seg">${[['s4','Legs + upper 4×'],['abc','Full body A–B–C 3×'],['s2','Legs + upper 2×'],['full','Full body 2×']].map(([v,l])=>`<button type="button" data-split="${v}" aria-pressed="${SP()===v}">${l}</button>`).join('')}</div></div>
  <p class="small muted">${SP()==='abc'?'Senin A, Rabu B, Jumat C: gerakan berbeda tiap hari, tiap otot 3×/minggu, core tiap sesi dengan jeda 1 hari. Fokus paha kencang, bukan bokong besar: kaki cukup leg press dan hamstring curl; hip thrust hanya 2 set/minggu supaya bokong tidak kempis saat berat turun; abductor/adductor ringan 1×/minggu untuk stabilitas lutut. Hasilnya setara legs + upper 4× dengan satu malam lebih sedikit (Current).':SP()==='s4'?'Sen & Kam legs + core, Sel & Jum upper: tiap otot 2×/minggu. Minggu jalan menanjak 45 menit.':SP()==='s2'?'Selasa legs + core, Jumat upper, Minggu core postur. Set ditambah supaya volume mingguan tetap cukup; hasilnya setara full body bila total set per minggu sama (Current).':'Seluruh badan tiap sesi, 2×/minggu (Pagano).'}</p>
@@ -801,7 +804,7 @@ function renderProgram(){const v=$('#v-program'),t=T();let h=pickerHTML(!t);
  <div class="row"><span class="small muted">Beban yang ditampilkan</span><div class="seg"><button type="button" data-lv="start" aria-pressed="${prof.level==='start'}">Baru mulai</button><button type="button" data-lv="target" aria-pressed="${prof.level!=='start'}">Target</button></div></div></div>
  ${(SP()==='abc'?[['fbA','Full body A (Senin)'],['fbB','Full body B (Rabu)'],['fbC','Full body C (Jumat)']]:SP()!=='full'?[['legs','Legs day'],['upper','Upper day']]:[['beban','Sesi angkat beban']]).map(([ak,ttl])=>{const I=itemsFor(ak);return`<div class="card"><h3>${ttl}</h3><table class="stack"><thead><tr><th>Gerakan</th><th>Set × rep</th><th>Beban</th></tr></thead><tbody>${[...I.main,...I.core].map(it=>{const ex=EX[it[0]];return`<tr><td><b>${esc(ex.n)}</b><br><span class="small muted">${esc(ex.src)}</span></td><td>${phaseNo()===1?Math.min(it[1],2):it[1]} × ${esc(rxOf(it).reps)}${it[4]?` <span class="sup">superset ${it[4]}</span>`:''}</td><td>${ex.w?esc(ex.w[prof.level==='start'?0:1]):'berat badan'}</td></tr>`}).join('')}</tbody></table></div>`}).join('')}<div class="card">
  <p class="small muted">Tiap set berhenti saat masih sanggup 3–4 rep lagi. Tempo: angkat 2 hitungan, turunkan 4. Gambar dan cara melakukan ada di kartu tiap gerakan di tab Hari ini.</p></div>`}
- h+=(t?phaseHTML():'')+safetyHTML()+ptestHTML()+coreTestHTML()+hiitTestHTML()+profileHTML();v.innerHTML=h;bindPicker(v);bindProfile(v);bindHiitTest(v);bindPagano(v);bindCoreTest(v);v.querySelectorAll('[data-lv]').forEach(b=>b.onclick=()=>{prof.level=b.dataset.lv;saveProf();renderProgram()});v.querySelectorAll('[data-split]').forEach(b=>b.onclick=()=>{prof.split=b.dataset.split;prof.week=null;saveProf();timer.key='';renderProgram()});v.querySelectorAll('[data-slim]').forEach(b=>b.onclick=()=>{prof.slim=b.dataset.slim==='1';saveProf();renderProgram()})}
+ h+=(t?phaseHTML():'')+safetyHTML()+ptestHTML()+coreTestHTML()+hiitTestHTML();v.innerHTML=h;bindPicker(v);bindProfile(v);bindHiitTest(v);bindPagano(v);bindCoreTest(v);v.querySelectorAll('[data-lv]').forEach(b=>b.onclick=()=>{prof.level=b.dataset.lv;saveProf();renderProgram()});v.querySelectorAll('[data-split]').forEach(b=>b.onclick=()=>{prof.split=b.dataset.split;prof.week=null;saveProf();timer.key='';renderProgram()});v.querySelectorAll('[data-slim]').forEach(b=>b.onclick=()=>{prof.slim=b.dataset.slim==='1';saveProf();renderProgram()})}
 
 function profileHTML(){const c=prof.cyc||{},inj=prof.inj||[],md=c.mode||'track';return`<div class="card"><h2>Profil kamu</h2>
  <label class="f" style="max-width:160px">Usia<input type="number" id="pAge" min="15" max="90" inputmode="numeric" value="${esc(prof.age??40)}"></label>
@@ -877,12 +880,12 @@ function renderGuide(){const t=T(),tn=t?t.n.toLowerCase():'kamu';$('#v-panduan')
  <div class="card"><h2>Sumber</h2><ul class="rules"><li>Joan Pagano, <i>Strength Training Exercises for Women</i> (DK, 2014). Edisi 2005 tidak dipakai karena isinya sudah diperbarui di edisi ini.</li><li>Austin Current, <i>Science of Strength Training</i> (DK).</li><li>Kelly Thompson, <i>The Women's Fitness Book</i> (DK, 2012).</li><li>Sean Bartram, <i>High-Intensity Interval Training for Women</i> (DK, 2015).</li><li><i>Core Strength Training</i> (DK, 2013).</li><li>Paul Wade, <i>The Ultimate Isometrics Manual</i> (Dragon Door).</li><li>Edwards dkk. (2023), <i>British Journal of Sports Medicine</i>: latihan dan tekanan darah.</li><li>Colenso-Semple dkk. (2023), <i>Frontiers in Sports and Active Living</i>.</li></ul><p class="small muted">Gambar adalah ilustrasi gerak sederhana, bukan foto buku. Aplikasi ini panduan latihan, bukan nasihat medis.</p></div>`}
 /* ================= NAVIGASI ================= */
 const VIEWS={'hari-ini':renderToday,minggu:renderWeek,program:renderProgram,progres:renderProgress,gizi:renderGizi,panduan:renderGuide};
-function route(){let v=(location.hash||'').slice(1);if(!VIEWS[v])v='hari-ini';document.querySelectorAll('section.view').forEach(s=>s.hidden=s.id!=='v-'+v);
+function route(){let v=(location.hash||'').slice(1);if(!VIEWS[v])v=prof.type?'hari-ini':'program';document.querySelectorAll('section.view').forEach(s=>s.hidden=s.id!=='v-'+v);
  document.querySelectorAll('nav.tabs a').forEach(a=>a.setAttribute('aria-current',a.dataset.v===v?'page':'false'));VIEWS[v]()}
 window.addEventListener('hashchange',()=>{route();window.scrollTo(0,0)});
 for(const k of LS.keys())if(k.startsWith('day-')){const x=LS.get(k);if(x)daysMap[k.slice(4)]=x}
 applyType();route();
-Store.init().then(async ok=>{if(!ok){$('#sync').textContent='Data tersimpan di browser ini saja (akun tidak tersambung).';return}
+Store.init().then(async ok=>{if(!ok){$('#sync').textContent='Data tersimpan di HP/browser ini. Jangan hapus data browser supaya catatanmu tidak hilang.';return}
  $('#sync').textContent='Menyambungkan data akun…';
  const[p,b,d]=await Promise.all([Store.get('profile'),Store.get('body'),Store.days()]);
  if(p)prof=p;else if(prof.type)Store.put('profile',prof,true);
